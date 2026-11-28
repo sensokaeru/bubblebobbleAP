@@ -11,8 +11,8 @@ BubBobHash = [ "9f08eff58f4727d0d172ca008d3894e2", ]
 PlayerNameAddress = 0x1BEE0
 
 APidentifierAddress = 0x1BED0
-APidentifier = ( 0x42, 0x55, 0x42, 0x42, 0x4F, 0x42, 0x41, 0x50, 0x31, 0x32, 0x33, )
-#update the identifier each update, current is 123
+APidentifier = ( 0x42, 0x55, 0x42, 0x42, 0x4F, 0x42, 0x41, 0x50, 0x31, 0x32, 0x34, )
+#update the identifier each update, current is 124
 
 BounceBlockAddress1 = 0x1BF40
 BounceBlockAddress2 = 0x17f40
@@ -33,6 +33,9 @@ StartingLivesCode = ( 0xae, 0xd0, 0x01, 0xad, 0x02, 0x04, 0x60, )
 StartingLivesJump1 = 0x1CA47
 StartingLivesJump2 = 0x1432E
 StartingLivesJumpCode = ( 0x20, 0xb6, 0xff, 0xea, 0xea, )
+
+BossHPAddress = 0x142E1
+BossHPCode = ( 0xAE, 0xD5, 0x01, 0x86, 0x6F, 0x60, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, 0xEA, )
 
 class BubbleBobbleProcedurePatch(APProcedurePatch, APTokenMixin):
     game = "Bubble Bobble"
@@ -64,6 +67,8 @@ def write_tokens(world:World, patch:BubbleBobbleProcedurePatch):
     for j, b in enumerate(StartingLivesJumpCode):
         patch.write_token(APTokenTypes.WRITE, StartingLivesJump1 + j, struct.pack("<B", b))
         patch.write_token(APTokenTypes.WRITE, StartingLivesJump2 + j, struct.pack("<B", b))
+    for j, b in enumerate(BossHPCode):
+        patch.write_token(APTokenTypes.WRITE, BossHPAddress + j, struct.pack("<B", b))
 
     patch.write_file("token_data.bin", patch.get_token_binary())
 

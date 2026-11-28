@@ -34,6 +34,27 @@ class EndingReq(Toggle):
 
     display_name = "Require Best Ending"
 
+class BossStartingHP(Range):
+    """
+    This is how much HP Grumple Gromit will start with.
+    """
+
+    display_name = "Grumple Gromit Starting HP"
+    range_start = 1
+    range_end = 255
+    default = 60
+
+class BossNerfs(Range):
+    """
+    Adds a Boss Nerf item to the pool that reduces Grumple Gromit's
+    starting HP by 5 for each item received, to a minimum of 1.
+    """
+
+    display_name = "Boss Nerfs in Item Pool"
+    range_start = 0
+    range_end = 25
+    default = 0
+
 class IncreaseLivesWeight(Range):
     """
     Weighted chance that a filler item is replaced with an Increase Starting Lives item.
@@ -91,6 +112,8 @@ class BubbleBobbleOptions(PerGameCommonOptions):
     lock_super_bubble_bobble_levels: LockSupers
     lock_two_player_mode: LockTwoPlayer
     require_best_ending: EndingReq
+    bossstartinghp:BossStartingHP
+    bossnerfs:BossNerfs
     increase_starting_lives_weight: IncreaseLivesWeight
     timer_trap_weight: TimerTrapWeight
     filler_weight: FillerWeight
@@ -101,7 +124,7 @@ class BubbleBobbleOptions(PerGameCommonOptions):
 option_groups = [
     OptionGroup(
         "Progression Options",
-        [SuperLevels, LockSupers, LockTwoPlayer, EndingReq],
+        [SuperLevels, LockSupers, LockTwoPlayer, EndingReq, BossStartingHP, BossNerfs],
     ),
     OptionGroup(
         "Filler Options",
@@ -119,6 +142,8 @@ option_presets = {
         "lock_super_bubble_bobble_levels": False,
         "lock_two_player_mode": False,
         "require_best_ending": False,
+        "bossstartinghp": 1,
+        "bossnerfs": 0,
         "increase_starting_lives_weight": 20,
         "timer_trap_weight": 0,
         "filler_weight": 30,
@@ -131,6 +156,8 @@ option_presets = {
         "lock_super_bubble_bobble_levels": True,
         "lock_two_player_mode": True,
         "require_best_ending": True,
+        "bossstartinghp": 255,
+        "bossnerfs": 0,
         "increase_starting_lives_weight": 0,
         "timer_trap_weight": 100,
         "filler_weight": 0,
@@ -143,6 +170,8 @@ option_presets = {
         "lock_super_bubble_bobble_levels": False,
         "lock_two_player_mode": False,
         "require_best_ending": True,
+        "bossstartinghp": 80,
+        "bossnerfs": 8,
         "increase_starting_lives_weight": 7,
         "timer_trap_weight": 20,
         "filler_weight": 30,

@@ -73,6 +73,7 @@ ITEM_NAME_TO_ID = {
     "Unlock Shoes": 61,
     "Unlock Blue Candy": 62,
     "Unlock Green Candy": 63,
+    "Boss Nerf": 64,
     #####consider adding new filler, like fruit for points, consider extra lives also
 }
 
@@ -140,6 +141,7 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Unlock Shoes": ItemClassification.useful,
     "Unlock Blue Candy": ItemClassification.useful,
     "Unlock Green Candy": ItemClassification.useful,
+    "Boss Nerf": ItemClassification.useful,
 }
 
 class BubbleBobbleItem(Item):
@@ -242,7 +244,6 @@ def create_all_items(world: BubbleBobbleWorld) -> None:
 
         first_starting_password = levels.database[first_starting_level].passwords[world.random.randrange(len(levels.database[first_starting_level].passwords))]
         second_starting_password = levels.database[second_starting_level].passwords[world.random.randrange(len(levels.database[second_starting_level].passwords))]
-        third_starting_password = levels.database[third_starting_level].passwords[world.random.randrange(len(levels.database[third_starting_level].passwords))]
 
         starting_items = first_starting_password
         for x in second_starting_password:
@@ -261,6 +262,9 @@ def create_all_items(world: BubbleBobbleWorld) -> None:
         itempool.append(world.create_item("Super Bubble Bobble"))
     if world.options.lock_two_player_mode:
         itempool.append(world.create_item("Two Player Mode"))
+    if world.options.bossnerfs > 0:
+        for item in range(world.options.bossnerfs):
+            itempool.append(world.create_item("Boss Nerf"))
 
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))

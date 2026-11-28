@@ -99,10 +99,10 @@ class BubbleBobbleClient(BizHawkClient):
         rom_system = await bizhawk.get_system(ctx.bizhawk_ctx)
         rom_identifier = await bizhawk.read(ctx.bizhawk_ctx,[(APidentifierAddress - 0x10, 0xb, "PRG ROM")])
         rom_identifier = rom_identifier[0]
-        rom_identifier = rom_identifier.decode("ascii")
 
         try:
-            if rom_system == "NES" and rom_identifier == "BUBBOBAP123":
+            rom_identifier = rom_identifier.decode("ascii")
+            if rom_system == "NES" and rom_identifier == "BUBBOBAP124":
                 #UPDATE THE IDENTIFIER CHECK EVERY NEW VERSION
                 await bizhawk.write(ctx.bizhawk_ctx, [(0x0402, b'\x00', "RAM")])
                 rom_player_name = await bizhawk.read(ctx.bizhawk_ctx,[(PlayerNameAddress - 0x10, 0x20, "PRG ROM")])
@@ -122,7 +122,7 @@ class BubbleBobbleClient(BizHawkClient):
                 await ctx.update_death_link(True)
                 return True
             elif rom_system == "NES" and rom_identifier[:8] == "BUBBOBAP":
-                logger.info('Bubble Bobble AP ROM detected, but wrong version.  Installed apworld is version 1.2.3.')
+                logger.info('Bubble Bobble AP ROM detected, but wrong version.  Installed apworld is version 1.2.4.')
                 return False
             else: return False
         except: return False
@@ -141,6 +141,7 @@ class BubbleBobbleClient(BizHawkClient):
             self.deathlink = bool(slotdata['deathlink'])
             self.deathlinktrigger = bool(slotdata['deathlinktrigger'])
             self.deathlinkresult = bool(slotdata['deathlinkresult'])
+            self.defaultbosshp = int(slotdata['bossstartinghp'])
             self.slot = args["slot"]
 
         if cmd == "Retrieved":
@@ -167,7 +168,7 @@ class BubbleBobbleClient(BizHawkClient):
             self.previous_level = 0
             
         #REMEMBER THAT THIS IS A LIST OF BYTES
-        read_data = await bizhawk.read(ctx.bizhawk_ctx,[(0x0401, 1, "RAM"), (0x002E, 1, "RAM"), (0x0042, 1, "RAM"), (0x0496, 1, "RAM"), (0x0502, 1, "RAM"), (0x0503, 1, "RAM"), (0x0504, 1, "RAM"), (0x0505, 1, "RAM"), (0x0506, 1, "RAM"), (0x0402, 1, "RAM"), (0x050A, 1, "RAM"), (0x040D, 1, "RAM"), (0x0031, 1, "RAM"), (0x0084, 1, "RAM"), (0x046C, 1, "RAM"), (0x0327, 1, "RAM"), (0x032C, 1, "RAM"), (0x006F, 1, "RAM"), (0x0400, 1, "RAM"), (0x04CE, 1, "RAM"), (0x0038, 6, "RAM"), (0x01D3, 1, "RAM"), (0x00DC, 1, "RAM"), (0x0045, 1, "RAM"), (0x0030, 1, "RAM"), (0x0044, 1, "RAM")])
+        read_data = await bizhawk.read(ctx.bizhawk_ctx,[(0x0401, 1, "RAM"), (0x002E, 1, "RAM"), (0x0042, 1, "RAM"), (0x0496, 1, "RAM"), (0x0502, 1, "RAM"), (0x0503, 1, "RAM"), (0x0504, 1, "RAM"), (0x0505, 1, "RAM"), (0x0506, 1, "RAM"), (0x0402, 1, "RAM"), (0x050A, 1, "RAM"), (0x040D, 1, "RAM"), (0x0031, 1, "RAM"), (0x0084, 1, "RAM"), (0x046C, 1, "RAM"), (0x0327, 1, "RAM"), (0x032C, 1, "RAM"), (0x006F, 1, "RAM"), (0x0400, 1, "RAM"), (0x04CE, 1, "RAM"), (0x0038, 6, "RAM"), (0x01D3, 1, "RAM"), (0x00DC, 1, "RAM"), (0x0045, 1, "RAM"), (0x0030, 1, "RAM"), (0x0044, 1, "RAM"), (0x01D5, 1, "RAM")])
 
         self.current_level = int.from_bytes(read_data[0])
         p1_lives = int.from_bytes(read_data[1])
@@ -187,12 +188,12 @@ class BubbleBobbleClient(BizHawkClient):
             elif self.current_level != self.previous_level: self.same_level_count = 0
         except: self.same_level_count = 0
 
-        #this part hopefully identifies super levels
+        #this part identifies super levels
         self.super_check_1 = int.from_bytes(read_data[14])
         if self.super_check_1 >= 1: self.super_level = True
         else: self.super_level = False
 
-        #this hopefully checks for boss fights
+        #this checks for boss fights
         self.boss_check_1 = int.from_bytes(read_data[15])
         self.boss_check_2 = int.from_bytes(read_data[16])
         self.boss_hp = int.from_bytes(read_data[17])
@@ -204,6 +205,7 @@ class BubbleBobbleClient(BizHawkClient):
 
         #this sets starting lives
         self.starting_lives_should_be = self.ids_received.count(2) + 3
+        if self.starting_lives_should_be > 255: self.starting_lives_should_be = 255
         self.writes.append((0x01D0, self.starting_lives_should_be.to_bytes(1), "RAM"))
 
         #UNLEASH DEAHTLINK
@@ -267,8 +269,6 @@ class BubbleBobbleClient(BizHawkClient):
                 check99 = levelcheck(self.ids_received, 99, 0, self.super_level, separate)
                 checkB2 = levelcheck(self.ids_received, 112, 0, self.super_level, separate)
                 check = check99 | checkB2
-                if 5 not in self.ids_received:
-                    if self.boss_hp < 55: self.writes.append((0x006F, b'\x3c', "RAM"))
             else:
                 check = levelcheck(self.ids_received, self.current_level, 0, self.super_level, separate)
 
@@ -355,6 +355,14 @@ class BubbleBobbleClient(BizHawkClient):
         self.writes.append((0x0030, self.current_powerups_p1.to_bytes(1), "RAM"))
         self.writes.append((0x0044, self.current_powerups_p2.to_bytes(1), "RAM"))
 
+        #this sets the boss's starting HP
+        bossstartinghp = int.from_bytes(read_data[26])
+        bossstartinghpshouldbe = self.ids_received.count(64)
+        bossstartinghpshouldbe *= 5
+        bossstartinghpshouldbe = self.defaultbosshp - bossstartinghpshouldbe
+        if bossstartinghpshouldbe <= 0: bossstartinghpshouldbe = 1
+        if bossstartinghp != bossstartinghpshouldbe: self.writes.append((0x01D5, bossstartinghpshouldbe.to_bytes(1), "RAM"))
+
         if 3 in self.ids_received: self.writes.append((0x01D1, b'\x01', "RAM"))
         else: self.writes.append((0x01D1, b'\x00', "RAM"))
         
@@ -362,7 +370,3 @@ class BubbleBobbleClient(BizHawkClient):
         if self.kill_p2: self.writes.append((0x0042, b'\x00', "RAM"))
 
         await bizhawk.write(ctx.bizhawk_ctx, self.writes)
-        
-        try:
-            if self.root is not None: self.root.waitvar(self.ids_received)
-        except: pass
