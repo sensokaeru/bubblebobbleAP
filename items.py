@@ -73,8 +73,31 @@ ITEM_NAME_TO_ID = {
     "Unlock Shoes": 61,
     "Unlock Blue Candy": 62,
     "Unlock Green Candy": 63,
-    "Boss Nerf": 64,
-    #####consider adding new filler, like fruit for points, consider extra lives also
+    "Jack": 64,
+    "Fireball": 65,
+    "Jager": 66,
+    "Crown Royal": 67,
+    "Jose Cuervo": 68,
+    "Makers Mark": 69,
+    "Grey Goose": 70,
+    "Cab Sav": 71,
+    "Prime Numbers": 80,
+    "Multiples of 2": 82,
+    "Multiples of 3": 83,
+    "Multiples of 5": 85,
+    "Multiples of 7": 87,
+    "Multiples of 11": 91,
+    "Multiples of 13": 93,
+    "Multiples of 17": 97,
+    "Multiples of 19": 99,
+    "Multiples of 23": 103,
+    "Multiples of 29": 109,
+    "Multiples of 31": 111,
+    "Multiples of 37": 117,
+    "Multiples of 41": 121,
+    "Multiples of 43": 123,
+    "Multiples of 47": 127,
+    "Multiples of 53": 133,
 }
 
 DEFAULT_ITEM_CLASSIFICATIONS = {
@@ -141,7 +164,31 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Unlock Shoes": ItemClassification.useful,
     "Unlock Blue Candy": ItemClassification.useful,
     "Unlock Green Candy": ItemClassification.useful,
-    "Boss Nerf": ItemClassification.useful,
+    "Jack": ItemClassification.useful,
+    "Fireball": ItemClassification.useful,
+    "Jager": ItemClassification.useful,
+    "Crown Royal": ItemClassification.useful,
+    "Jose Cuervo": ItemClassification.useful,
+    "Makers Mark": ItemClassification.useful,
+    "Grey Goose": ItemClassification.useful,
+    "Cab Sav": ItemClassification.useful,
+    "Prime Numbers": ItemClassification.progression,
+    "Multiples of 2": ItemClassification.progression,
+    "Multiples of 3": ItemClassification.progression,
+    "Multiples of 5": ItemClassification.progression,
+    "Multiples of 7": ItemClassification.progression,
+    "Multiples of 11": ItemClassification.progression,
+    "Multiples of 13": ItemClassification.progression,
+    "Multiples of 17": ItemClassification.progression,
+    "Multiples of 19": ItemClassification.progression,
+    "Multiples of 23": ItemClassification.progression,
+    "Multiples of 29": ItemClassification.progression,
+    "Multiples of 31": ItemClassification.progression,
+    "Multiples of 37": ItemClassification.progression,
+    "Multiples of 41": ItemClassification.progression,
+    "Multiples of 43": ItemClassification.progression,
+    "Multiples of 47": ItemClassification.progression,
+    "Multiples of 53": ItemClassification.progression,
 }
 
 class BubbleBobbleItem(Item):
@@ -155,8 +202,6 @@ def get_random_filler_item_name(world: BubbleBobbleWorld) -> str:
         if random_filler < world.options.increase_starting_lives_weight: return "Increase Starting Lives"
         elif random_filler < world.options.increase_starting_lives_weight + world.options.timer_trap_weight: return "Timer Trap"
         else: return "a popped bubble"
-        
-        #when more filler items are added, add something to randomize them
 
 def create_item_with_correct_classification(world: BubbleBobbleWorld, name: str) -> BubbleBobbleItem:
     classification = DEFAULT_ITEM_CLASSIFICATIONS[name]
@@ -170,89 +215,112 @@ def create_all_items(world: BubbleBobbleWorld) -> None:
         world.create_item("Lightning Bubbles"),
         world.create_item("Water Bubbles"),
         world.create_item("Drug of Thunder"),
-        world.create_item("A - - - -"),
-        world.create_item("B - - - -"),
-        world.create_item("C - - - -"),
-        world.create_item("D - - - -"),
-        world.create_item("E - - - -"),
-        world.create_item("F - - - -"),
-        world.create_item("G - - - -"),
-        world.create_item("H - - - -"),
-        world.create_item("I - - - -"),
-        world.create_item("J - - - -"),
-        world.create_item("- A - - -"),
-        world.create_item("- B - - -"),
-        world.create_item("- C - - -"),
-        world.create_item("- D - - -"),
-        world.create_item("- E - - -"),
-        world.create_item("- F - - -"),
-        world.create_item("- G - - -"),
-        world.create_item("- H - - -"),
-        world.create_item("- I - - -"),
-        world.create_item("- J - - -"),
-        world.create_item("- - A - -"),
-        world.create_item("- - B - -"),
-        world.create_item("- - C - -"),
-        world.create_item("- - D - -"),
-        world.create_item("- - E - -"),
-        world.create_item("- - F - -"),
-        world.create_item("- - G - -"),
-        world.create_item("- - H - -"),
-        world.create_item("- - I - -"),
-        world.create_item("- - J - -"),
-        world.create_item("- - - A -"),
-        world.create_item("- - - B -"),
-        world.create_item("- - - C -"),
-        world.create_item("- - - D -"),
-        world.create_item("- - - E -"),
-        world.create_item("- - - F -"),
-        world.create_item("- - - G -"),
-        world.create_item("- - - H -"),
-        world.create_item("- - - I -"),
-        world.create_item("- - - J -"),
-        world.create_item("- - - - A"),
-        world.create_item("- - - - B"),
-        world.create_item("- - - - C"),
-        world.create_item("- - - - D"),
-        world.create_item("- - - - E"),
-        world.create_item("- - - - F"),
-        world.create_item("- - - - G"),
-        world.create_item("- - - - H"),
-        world.create_item("- - - - I"),
-        world.create_item("- - - - J"),
         world.create_item("Unlock Shoes"),
         world.create_item("Unlock Blue Candy"),
         world.create_item("Unlock Green Candy"),
     ]
 
+    if not world.options.multiplicationmode:
+        itempool.append(world.create_item("A - - - -"))
+        itempool.append(world.create_item("B - - - -"))
+        itempool.append(world.create_item("C - - - -"))
+        itempool.append(world.create_item("D - - - -"))
+        itempool.append(world.create_item("E - - - -"))
+        itempool.append(world.create_item("F - - - -"))
+        itempool.append(world.create_item("G - - - -"))
+        itempool.append(world.create_item("H - - - -"))
+        itempool.append(world.create_item("I - - - -"))
+        itempool.append(world.create_item("J - - - -"))
+        itempool.append(world.create_item("- A - - -"))
+        itempool.append(world.create_item("- B - - -"))
+        itempool.append(world.create_item("- C - - -"))
+        itempool.append(world.create_item("- D - - -"))
+        itempool.append(world.create_item("- E - - -"))
+        itempool.append(world.create_item("- F - - -"))
+        itempool.append(world.create_item("- G - - -"))
+        itempool.append(world.create_item("- H - - -"))
+        itempool.append(world.create_item("- I - - -"))
+        itempool.append(world.create_item("- J - - -"))
+        itempool.append(world.create_item("- - A - -"))
+        itempool.append(world.create_item("- - B - -"))
+        itempool.append(world.create_item("- - C - -"))
+        itempool.append(world.create_item("- - D - -"))
+        itempool.append(world.create_item("- - E - -"))
+        itempool.append(world.create_item("- - F - -"))
+        itempool.append(world.create_item("- - G - -"))
+        itempool.append(world.create_item("- - H - -"))
+        itempool.append(world.create_item("- - I - -"))
+        itempool.append(world.create_item("- - J - -"))
+        itempool.append(world.create_item("- - - A -"))
+        itempool.append(world.create_item("- - - B -"))
+        itempool.append(world.create_item("- - - C -"))
+        itempool.append(world.create_item("- - - D -"))
+        itempool.append(world.create_item("- - - E -"))
+        itempool.append(world.create_item("- - - F -"))
+        itempool.append(world.create_item("- - - G -"))
+        itempool.append(world.create_item("- - - H -"))
+        itempool.append(world.create_item("- - - I -"))
+        itempool.append(world.create_item("- - - J -"))
+        itempool.append(world.create_item("- - - - A"))
+        itempool.append(world.create_item("- - - - B"))
+        itempool.append(world.create_item("- - - - C"))
+        itempool.append(world.create_item("- - - - D"))
+        itempool.append(world.create_item("- - - - E"))
+        itempool.append(world.create_item("- - - - F"))
+        itempool.append(world.create_item("- - - - G"))
+        itempool.append(world.create_item("- - - - H"))
+        itempool.append(world.create_item("- - - - I"))
+        itempool.append(world.create_item("- - - - J"))
+
+    else:
+        itempool.append(world.create_item("Prime Numbers"))
+        for i in range(6): itempool.append(world.create_item("Multiples of 2"))
+        for i in range(4): itempool.append(world.create_item("Multiples of 3"))
+        for i in range(2): itempool.append(world.create_item("Multiples of 5"))
+        for i in range(2): itempool.append(world.create_item("Multiples of 7"))
+        itempool.append(world.create_item("Multiples of 11"))
+        itempool.append(world.create_item("Multiples of 13"))
+        itempool.append(world.create_item("Multiples of 17"))
+        itempool.append(world.create_item("Multiples of 19"))
+        itempool.append(world.create_item("Multiples of 23"))
+        itempool.append(world.create_item("Multiples of 29"))
+        itempool.append(world.create_item("Multiples of 31"))
+        itempool.append(world.create_item("Multiples of 37"))
+        itempool.append(world.create_item("Multiples of 41"))
+        itempool.append(world.create_item("Multiples of 43"))
+        itempool.append(world.create_item("Multiples of 47"))
+        itempool.append(world.create_item("Multiples of 53"))
+
     def generatestartinglevels():
 
-        first_starting_level = world.random.randrange(len(levels.database))
-
-        while levels.database[first_starting_level].req > 0 or first_starting_level == (len(levels.database) - 1):
+        if not world.options.multiplicationmode:
             first_starting_level = world.random.randrange(len(levels.database))
 
-        second_starting_level = world.random.randrange(len(levels.database))
+            while levels.database[first_starting_level].req > 0 or first_starting_level == (len(levels.database) - 1):
+                first_starting_level = world.random.randrange(len(levels.database))
 
-        while levels.database[second_starting_level].req > 0 or second_starting_level == first_starting_level or second_starting_level == (len(levels.database) - 1):
             second_starting_level = world.random.randrange(len(levels.database))
-        
-        third_starting_level = world.random.randrange(len(levels.database))
 
-        while levels.database[third_starting_level].req > 0 or third_starting_level == first_starting_level or third_starting_level == second_starting_level or third_starting_level == (len(levels.database) - 1):
+            while levels.database[second_starting_level].req > 0 or second_starting_level == first_starting_level or second_starting_level == (len(levels.database) - 1):
+                second_starting_level = world.random.randrange(len(levels.database))
+            
             third_starting_level = world.random.randrange(len(levels.database))
 
-        first_starting_password = levels.database[first_starting_level].passwords[world.random.randrange(len(levels.database[first_starting_level].passwords))]
-        second_starting_password = levels.database[second_starting_level].passwords[world.random.randrange(len(levels.database[second_starting_level].passwords))]
+            while levels.database[third_starting_level].req > 0 or third_starting_level == first_starting_level or third_starting_level == second_starting_level or third_starting_level == (len(levels.database) - 1):
+                third_starting_level = world.random.randrange(len(levels.database))
 
-        starting_items = first_starting_password
-        for x in second_starting_password:
-            if x not in starting_items: starting_items.append(x)
+            first_starting_password = levels.database[first_starting_level].passwords[world.random.randrange(len(levels.database[first_starting_level].passwords))]
+            second_starting_password = levels.database[second_starting_level].passwords[world.random.randrange(len(levels.database[second_starting_level].passwords))]
 
-        if len(starting_items) > 10 and not world.options.lock_super_bubble_bobble_levels: return generatestartinglevels()
-        elif (len(starting_items) < 11 or len(starting_items) > 13) and world.options.lock_super_bubble_bobble_levels: return generatestartinglevels()
-        
-        else: return starting_items
+            starting_items = first_starting_password
+            for x in second_starting_password:
+                if x not in starting_items: starting_items.append(x)
+
+            if len(starting_items) > 10 and not world.options.lock_super_bubble_bobble_levels: return generatestartinglevels()
+            elif (len(starting_items) < 11 or len(starting_items) > 13) and world.options.lock_super_bubble_bobble_levels: return generatestartinglevels()
+            
+            else: return starting_items
+        else: return ["Prime Numbers"]
 
     for x in generatestartinglevels():
         itempool.remove(world.create_item(x))
@@ -263,8 +331,9 @@ def create_all_items(world: BubbleBobbleWorld) -> None:
     if world.options.lock_two_player_mode:
         itempool.append(world.create_item("Two Player Mode"))
     if world.options.bossnerfs > 0:
+        nerfs = ( "Jack", "Fireball", "Jager", "Crown Royal", "Jose Cuervo", "Makers Mark", "Grey Goose", "Cab Sav" )
         for item in range(world.options.bossnerfs):
-            itempool.append(world.create_item("Boss Nerf"))
+            itempool.append(world.create_item(nerfs[world.random.randrange(len(nerfs))]))
 
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))

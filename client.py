@@ -102,7 +102,7 @@ class BubbleBobbleClient(BizHawkClient):
 
         try:
             rom_identifier = rom_identifier.decode("ascii")
-            if rom_system == "NES" and rom_identifier == "BUBBOBAP124":
+            if rom_system == "NES" and rom_identifier == "BUBBOBAP125":
                 #UPDATE THE IDENTIFIER CHECK EVERY NEW VERSION
                 await bizhawk.write(ctx.bizhawk_ctx, [(0x0402, b'\x00', "RAM")])
                 rom_player_name = await bizhawk.read(ctx.bizhawk_ctx,[(PlayerNameAddress - 0x10, 0x20, "PRG ROM")])
@@ -357,7 +357,7 @@ class BubbleBobbleClient(BizHawkClient):
 
         #this sets the boss's starting HP
         bossstartinghp = int.from_bytes(read_data[26])
-        bossstartinghpshouldbe = self.ids_received.count(64)
+        bossstartinghpshouldbe = self.ids_received.count(64) + self.ids_received.count(65) + self.ids_received.count(66) + self.ids_received.count(67) + self.ids_received.count(68) + self.ids_received.count(69) + self.ids_received.count(70) + self.ids_received.count(71)
         bossstartinghpshouldbe *= 5
         bossstartinghpshouldbe = self.defaultbosshp - bossstartinghpshouldbe
         if bossstartinghpshouldbe <= 0: bossstartinghpshouldbe = 1

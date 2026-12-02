@@ -34,6 +34,17 @@ class EndingReq(Toggle):
 
     display_name = "Require Best Ending"
 
+class MultiplicationMode(Toggle):
+    """
+    Turn on Multiplication Mode to lock levels based on having the factors to multiply together to play a level.
+    Start with access to prime-numbered levels.  For the purposes of this, levels A0-A9 are 100-109 and
+    levels B0-B2 are 110-112.  This is instead of the password-locking system.
+    Examples: In order to unlock level 4, you must find TWO "Multiples of 2."
+    In order to unlock level 30, you must find one of each of "Multiples of 2," "Multiples of 3," and "Multiples of 5."
+    """
+
+    display_name = "Multiplication Mode"
+
 class BossStartingHP(Range):
     """
     This is how much HP Grumple Gromit will start with.
@@ -46,11 +57,11 @@ class BossStartingHP(Range):
 
 class BossNerfs(Range):
     """
-    Adds a Boss Nerf item to the pool that reduces Grumple Gromit's
-    starting HP by 5 for each item received, to a minimum of 1.
+    Adds a bunch of liquor to the item pool, each of which reduces Grumple
+    Gromit's starting HP by 5, to a minimum of 1.
     """
 
-    display_name = "Boss Nerfs in Item Pool"
+    display_name = "Grumple Gromit's Liquor Stash"
     range_start = 0
     range_end = 25
     default = 0
@@ -120,11 +131,12 @@ class BubbleBobbleOptions(PerGameCommonOptions):
     deathlink: DeathLink
     deathlinktrigger: DeathLinkTrigger
     deathlinkresult: DeathLinkResult
+    multiplicationmode: MultiplicationMode
 
 option_groups = [
     OptionGroup(
         "Progression Options",
-        [SuperLevels, LockSupers, LockTwoPlayer, EndingReq, BossStartingHP, BossNerfs],
+        [SuperLevels, LockSupers, LockTwoPlayer, EndingReq, MultiplicationMode, BossStartingHP, BossNerfs],
     ),
     OptionGroup(
         "Filler Options",
@@ -142,6 +154,7 @@ option_presets = {
         "lock_super_bubble_bobble_levels": False,
         "lock_two_player_mode": False,
         "require_best_ending": False,
+        "multiplicationmode": False,
         "bossstartinghp": 1,
         "bossnerfs": 0,
         "increase_starting_lives_weight": 20,
@@ -156,6 +169,7 @@ option_presets = {
         "lock_super_bubble_bobble_levels": True,
         "lock_two_player_mode": True,
         "require_best_ending": True,
+        "multiplicationmode": False,
         "bossstartinghp": 255,
         "bossnerfs": 0,
         "increase_starting_lives_weight": 0,
@@ -170,6 +184,7 @@ option_presets = {
         "lock_super_bubble_bobble_levels": False,
         "lock_two_player_mode": False,
         "require_best_ending": True,
+        "multiplicationmode": False,
         "bossstartinghp": 80,
         "bossnerfs": 8,
         "increase_starting_lives_weight": 7,
