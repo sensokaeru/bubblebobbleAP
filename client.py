@@ -90,7 +90,7 @@ def levelcheck(ids: list, level: int, purpose: int, superlevel: bool, separate: 
             return password
         elif purpose == 0:
             factors = database[check].factors
-            for factor, count in factors:
+            for factor, count in factors.items():
                 if ids.count(ITEM_NAME_TO_ID[factor]) < count: return False
             return True
 
