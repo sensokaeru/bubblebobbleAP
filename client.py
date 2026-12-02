@@ -37,7 +37,7 @@ def cmd_find_password(self: 'BizHawkClientCommandProcessor', checklevel: str = "
                 check = x + 1
                 superlevel = True
                 break
-        passwords_list = levelcheck(client.ids_received, check, 1, superlevel, separate)
+        passwords_list = levelcheck(client.ids_received, check, 1, superlevel, separate, client.multiplicationmode)
         newlist = []
         for y in passwords_list:
             newlist.append(y.strip("- "))
@@ -56,23 +56,43 @@ def cmd_toggle_deathlink(self: 'BizHawkClientCommandProcessor'):
         client.deathlink = True
         logger.info('Deathlink enabled')
 
-def levelcheck(ids: list, level: int, purpose: int, superlevel: bool, separate: bool):
+def levelcheck(ids: list, level: int, purpose: int, superlevel: bool, separate: bool, multiplication: bool):
+    
+    #ids is a list of item ids collected
+    #level is the in-game level number relevant to the check
     #purpose is 0 for checking levels for active gameplay or 1 for returning a valid password
+    #superlevel is true if the level is a super level and false for a regular level
+    #separate is the player's settings about whether supers are relevant
+    #multiplication is the player's setting on multiplication mode
+
     check = level - 1
-    if separate:
-        if superlevel: passwords = database[check].supers
-        else: passwords = database[check].passwords
-    else: passwords = database[check].passwords + database[check].supers
-    for password in passwords:
-        has_letter = []
-        for letter in password:
-            if ITEM_NAME_TO_ID[letter] in ids:
-                has_letter.append(letter)
-                if len(has_letter) == 5 and purpose == 0:
-                    return True
-                if len(has_letter) == 5 and purpose == 1:
-                    return has_letter
-    return False
+    if not multiplication:
+        if separate:
+            if superlevel: passwords = database[check].supers
+            else: passwords = database[check].passwords
+        else: passwords = database[check].passwords + database[check].supers
+        for password in passwords:
+            has_letter = []
+            for letter in password:
+                if ITEM_NAME_TO_ID[letter] in ids:
+                    has_letter.append(letter)
+                    if len(has_letter) == 5 and purpose == 0:
+                        return True
+                    if len(has_letter) == 5 and purpose == 1:
+                        return has_letter
+        return False
+    else:
+        if purpose == 1:
+            if not superlevel:
+                password = database[check].passwords[0]
+            else:
+                password = database[check].supers[0]
+            return password
+        elif purpose == 0:
+            factors = database[check].factors
+            for factor, count in factors:
+                if ids.count(ITEM_NAME_TO_ID[factor]) < count: return False
+            return True
 
 class BubbleBobbleClient(BizHawkClient):
     game = "Bubble Bobble"
@@ -86,6 +106,8 @@ class BubbleBobbleClient(BizHawkClient):
     deathlink = False
     deathlinktrigger = False
     deathlinkresult = False
+    defaultbosshp = 60
+    multiplicationmode = False
 
     def __init__(self):
         super().__init__()
@@ -142,6 +164,7 @@ class BubbleBobbleClient(BizHawkClient):
             self.deathlinktrigger = bool(slotdata['deathlinktrigger'])
             self.deathlinkresult = bool(slotdata['deathlinkresult'])
             self.defaultbosshp = int(slotdata['bossstartinghp'])
+            self.multiplicationmode = bool(slotdata['multiplicationmode'])
             self.slot = args["slot"]
 
         if cmd == "Retrieved":
@@ -166,7 +189,7 @@ class BubbleBobbleClient(BizHawkClient):
             self.previous_level = self.current_level
         except:
             self.previous_level = 0
-            
+
         #REMEMBER THAT THIS IS A LIST OF BYTES
         read_data = await bizhawk.read(ctx.bizhawk_ctx,[(0x0401, 1, "RAM"), (0x002E, 1, "RAM"), (0x0042, 1, "RAM"), (0x0496, 1, "RAM"), (0x0502, 1, "RAM"), (0x0503, 1, "RAM"), (0x0504, 1, "RAM"), (0x0505, 1, "RAM"), (0x0506, 1, "RAM"), (0x0402, 1, "RAM"), (0x050A, 1, "RAM"), (0x040D, 1, "RAM"), (0x0031, 1, "RAM"), (0x0084, 1, "RAM"), (0x046C, 1, "RAM"), (0x0327, 1, "RAM"), (0x032C, 1, "RAM"), (0x006F, 1, "RAM"), (0x0400, 1, "RAM"), (0x04CE, 1, "RAM"), (0x0038, 6, "RAM"), (0x01D3, 1, "RAM"), (0x00DC, 1, "RAM"), (0x0045, 1, "RAM"), (0x0030, 1, "RAM"), (0x0044, 1, "RAM"), (0x01D5, 1, "RAM")])
 
@@ -208,7 +231,7 @@ class BubbleBobbleClient(BizHawkClient):
         if self.starting_lives_should_be > 255: self.starting_lives_should_be = 255
         self.writes.append((0x01D0, self.starting_lives_should_be.to_bytes(1), "RAM"))
 
-        #UNLEASH DEAHTLINK
+        #UNLEASH DEATHLINK
         try:
             if self.deathlink:
                 self.player1_state = int.from_bytes(read_data[12])
@@ -266,11 +289,11 @@ class BubbleBobbleClient(BizHawkClient):
         if self.current_level > 0 and (p1_lives > 0 or p2_lives > 0) and self.same_level_count >= 3:
             separate = self.separate_supers | self.lock_supers
             if self.boss_fight:
-                check99 = levelcheck(self.ids_received, 99, 0, self.super_level, separate)
-                checkB2 = levelcheck(self.ids_received, 112, 0, self.super_level, separate)
+                check99 = levelcheck(self.ids_received, 99, 0, self.super_level, separate, self.multiplicationmode)
+                checkB2 = levelcheck(self.ids_received, 112, 0, self.super_level, separate, self.multiplicationmode)
                 check = check99 | checkB2
             else:
-                check = levelcheck(self.ids_received, self.current_level, 0, self.super_level, separate)
+                check = levelcheck(self.ids_received, self.current_level, 0, self.super_level, separate, self.multiplicationmode)
 
             if check:
 
@@ -303,7 +326,7 @@ class BubbleBobbleClient(BizHawkClient):
                 self.kill_p2 = True
 
         #this part changes the current selected letter if you have a letter selected that you're not allowed to use yet
-        elif current_menu_selection == 4 and current_letter_position < 5:
+        elif current_menu_selection == 4 and current_letter_position < 5 and not self.multiplicationmode:
             try:
                 self.previous_password_int = self.selected_password_int
             except:
