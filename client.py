@@ -124,7 +124,7 @@ class BubbleBobbleClient(BizHawkClient):
 
         try:
             rom_identifier = rom_identifier.decode("ascii")
-            if rom_system == "NES" and rom_identifier == "BUBBOBAP125":
+            if rom_system == "NES" and rom_identifier == "BUBBOBAP126":
                 #UPDATE THE IDENTIFIER CHECK EVERY NEW VERSION
                 await bizhawk.write(ctx.bizhawk_ctx, [(0x0402, b'\x00', "RAM")])
                 rom_player_name = await bizhawk.read(ctx.bizhawk_ctx,[(PlayerNameAddress - 0x10, 0x20, "PRG ROM")])

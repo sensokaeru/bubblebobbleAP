@@ -62,8 +62,6 @@ def set_all_location_rules(world: BubbleBobbleWorld) -> None:
                     for suppassword in level.supers:
                         suppassreq |= HasAll(*suppassword)
                     world.set_rule(world.get_location(level.lev),((suppassreq & Has("Super Bubble Bobble")) | passwordreq) & check_requirement(level.req))
-            if world.options.require_best_ending and world.options.lock_two_player_mode: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2")) & HasAll("Lightning Bubbles","Drug of Thunder","Two Player Mode"))
-            else: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2")) & HasAll("Lightning Bubbles","Drug of Thunder"))
         else:
             if not world.options.lock_super_bubble_bobble_levels:
                 for level in levels.database:
@@ -98,8 +96,14 @@ def set_all_location_rules(world: BubbleBobbleWorld) -> None:
         else:
             for level in levels.database:
                 world.set_rule(world.get_location(level.lev),HasAllCounts(level.factors) & check_requirement(level.req))
-    if world.options.require_best_ending and world.options.lock_two_player_mode: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2") | CanReachLocation("Super 99") | CanReachLocation("Super B2")) & HasAll("Lightning Bubbles","Drug of Thunder","Two Player Mode"))
-    else: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2") | CanReachLocation("Super 99") | CanReachLocation("Super B2")) & HasAll("Lightning Bubbles","Drug of Thunder"))
+
+    if not world.options.separate_super_bubble_bobble_levels:
+        if world.options.require_best_ending and world.options.lock_two_player_mode: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2")) & HasAll("Lightning Bubbles","Drug of Thunder","Two Player Mode"))
+        else: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2")) & HasAll("Lightning Bubbles","Drug of Thunder"))
+
+    else:
+        if world.options.require_best_ending and world.options.lock_two_player_mode: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2") | CanReachLocation("Super 99") | CanReachLocation("Super B2")) & HasAll("Lightning Bubbles","Drug of Thunder","Two Player Mode"))
+        else: world.set_rule(world.get_location("Boss Defeated"),(CanReachLocation("Level 99") | CanReachLocation("Level B2") | CanReachLocation("Super 99") | CanReachLocation("Super B2")) & HasAll("Lightning Bubbles","Drug of Thunder"))
    
 def set_completion_condition(world: BubbleBobbleWorld) -> None:
 
