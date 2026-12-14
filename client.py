@@ -124,7 +124,7 @@ class BubbleBobbleClient(BizHawkClient):
 
         try:
             rom_identifier = rom_identifier.decode("ascii")
-            if rom_system == "NES" and rom_identifier == "BUBBOBAP126":
+            if rom_system == "NES" and rom_identifier == "BUBBOBAP127":
                 #UPDATE THE IDENTIFIER CHECK EVERY NEW VERSION
                 await bizhawk.write(ctx.bizhawk_ctx, [(0x0402, b'\x00', "RAM")])
                 rom_player_name = await bizhawk.read(ctx.bizhawk_ctx,[(PlayerNameAddress - 0x10, 0x20, "PRG ROM")])
@@ -144,7 +144,7 @@ class BubbleBobbleClient(BizHawkClient):
                 await ctx.update_death_link(True)
                 return True
             elif rom_system == "NES" and rom_identifier[:8] == "BUBBOBAP":
-                logger.info('Bubble Bobble AP ROM detected, but wrong version.  Installed apworld is version 1.2.4.')
+                logger.info('Bubble Bobble AP ROM detected, but wrong version.  Installed apworld is version 1.2.7.')
                 return False
             else: return False
         except: return False
@@ -320,6 +320,35 @@ class BubbleBobbleClient(BizHawkClient):
                             }])
                     except: await ctx.send_msgs([{"cmd": "Get", "keys": ["bubbobtraps_applied"]}])
 
+                #this handles elements locking
+                if self.transition != 2:
+                    self.current_elements = int.from_bytes(read_data[19])
+                    self.elements_unlocked = 17
+                    if 6 in self.ids_received: self.elements_unlocked += 34
+                    if 4 in self.ids_received: self.elements_unlocked += 68
+                    if 5 in self.ids_received: self.elements_unlocked += 136
+                    self.elements_should_be = self.current_elements
+                    self.elements_should_be &= self.elements_unlocked
+                    if self.current_elements != self.elements_should_be: self.writes.append((0x04CE, self.elements_should_be.to_bytes(1), "RAM"))
+
+                    #this handles powerup locking, including the drug of thunder
+                    self.current_powerups_p1 = int.from_bytes(read_data[24])
+                    self.powers_p1_should_be = self.current_powerups_p1
+                    self.current_powerups_p2 = int.from_bytes(read_data[25])
+                    self.powers_p2_should_be = self.current_powerups_p2
+                    self.powerups_unlocked = 56
+                    if not self.boss_fight:
+                        if 61 in self.ids_received: self.powerups_unlocked += 1
+                        if 62 in self.ids_received: self.powerups_unlocked += 2
+                        if 63 in self.ids_received: self.powerups_unlocked += 4
+                    elif 7 in self.ids_received:
+                        self.powerups_unlocked += 7
+                        if 5 in self.ids_received: self.powerups_unlocked += 64
+                    self.powers_p1_should_be &= self.powerups_unlocked
+                    self.powers_p2_should_be &= self.powerups_unlocked
+                    if self.current_powerups_p1 != self.powers_p1_should_be: self.writes.append((0x0030, self.current_powerups_p1.to_bytes(1), "RAM"))
+                    if self.current_powerups_p2 != self.powers_p2_should_be: self.writes.append((0x0044, self.current_powerups_p2.to_bytes(1), "RAM"))
+
             #this part kills you if you're in a level that you're not supposed to be in
             elif self.transition != 2 and not check:
                 self.kill_p1 = True
@@ -352,31 +381,6 @@ class BubbleBobbleClient(BizHawkClient):
                     password_address = password_selector_addresses[current_letter_position]
                     self.writes.append((password_address, [check_selected_letter_id], "RAM"))
             except: self.compile_ids(ctx)
-
-        #this handles elements locking
-        self.current_elements = int.from_bytes(read_data[19])
-        self.elements_unlocked = 17
-        if 6 in self.ids_received: self.elements_unlocked += 34
-        if 4 in self.ids_received: self.elements_unlocked += 68
-        if 5 in self.ids_received: self.elements_unlocked += 136
-        self.current_elements &= self.elements_unlocked
-        self.writes.append((0x04CE, self.current_elements.to_bytes(1), "RAM"))
-
-        #this handles powerup locking, including the drug of thunder
-        self.current_powerups_p1 = int.from_bytes(read_data[24])
-        self.current_powerups_p2 = int.from_bytes(read_data[25])
-        self.powerups_unlocked = 56
-        if not self.boss_fight:
-            if 61 in self.ids_received: self.powerups_unlocked += 1
-            if 62 in self.ids_received: self.powerups_unlocked += 2
-            if 63 in self.ids_received: self.powerups_unlocked += 4
-        elif 7 in self.ids_received:
-            self.powerups_unlocked += 7
-            if 5 in self.ids_received: self.powerups_unlocked += 64
-        self.current_powerups_p1 &= self.powerups_unlocked
-        self.current_powerups_p2 &= self.powerups_unlocked
-        self.writes.append((0x0030, self.current_powerups_p1.to_bytes(1), "RAM"))
-        self.writes.append((0x0044, self.current_powerups_p2.to_bytes(1), "RAM"))
 
         #this sets the boss's starting HP
         bossstartinghp = int.from_bytes(read_data[26])
