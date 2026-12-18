@@ -124,7 +124,7 @@ class BubbleBobbleClient(BizHawkClient):
 
         try:
             rom_identifier = rom_identifier.decode("ascii")
-            if rom_system == "NES" and rom_identifier == "BUBBOBAP127":
+            if rom_system == "NES" and rom_identifier == "BUBBOBAP128":
                 #UPDATE THE IDENTIFIER CHECK EVERY NEW VERSION
                 await bizhawk.write(ctx.bizhawk_ctx, [(0x0402, b'\x00', "RAM")])
                 rom_player_name = await bizhawk.read(ctx.bizhawk_ctx,[(PlayerNameAddress - 0x10, 0x20, "PRG ROM")])
@@ -144,7 +144,7 @@ class BubbleBobbleClient(BizHawkClient):
                 await ctx.update_death_link(True)
                 return True
             elif rom_system == "NES" and rom_identifier[:8] == "BUBBOBAP":
-                logger.info('Bubble Bobble AP ROM detected, but wrong version.  Installed apworld is version 1.2.7.')
+                logger.info('Bubble Bobble AP ROM detected, but wrong version.  Installed apworld is version 1.2.8.')
                 return False
             else: return False
         except: return False
