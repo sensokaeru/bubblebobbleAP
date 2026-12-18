@@ -56,6 +56,12 @@ def cmd_toggle_deathlink(self: 'BizHawkClientCommandProcessor'):
         client.deathlink = True
         logger.info('Deathlink enabled')
 
+def cmd_reset(self: 'BizHawkClientCommandProcessor'):
+    """Kills you."""
+    ctx = self.ctx
+    client = ctx.client_handler
+    client.reset = True
+
 def levelcheck(ids: list, level: int, purpose: int, superlevel: bool, separate: bool, multiplication: bool):
     
     #ids is a list of item ids collected
@@ -116,6 +122,8 @@ class BubbleBobbleClient(BizHawkClient):
         self.ids_received = []
         for items in ctx.items_received:
             self.ids_received.append(int(items[0]))
+        if 9 in self.ids_received:
+            self.lock_supers = False
 
     async def validate_rom(self, ctx: "BizHawkClientContext") -> bool:
         rom_system = await bizhawk.get_system(ctx.bizhawk_ctx)
@@ -136,11 +144,13 @@ class BubbleBobbleClient(BizHawkClient):
                 ctx.watcher_timeout = 0.1
                 logger.info('-')
                 logger.info('Use \'/find_level Level ##\' or \'/find_level Super ##\' to identify a valid password for a level.')
+                logger.info('Use \'/reset\' to set lives to 0 and game over.  Useful for if you have a lot of lives and end up in a level you have already beaten.')
                 logger.info('Use \'/toggle_deathlink\' to turn death link on and off.')
                 logger.info('-')
                 ctx.command_processor.commands["find_password"] = cmd_find_password
                 ctx.command_processor.commands["find_level"] = cmd_find_password
                 ctx.command_processor.commands["toggle_deathlink"] = cmd_toggle_deathlink
+                ctx.command_processor.commands["reset"] = cmd_reset
                 await ctx.update_death_link(True)
                 return True
             elif rom_system == "NES" and rom_identifier[:8] == "BUBBOBAP":
@@ -392,7 +402,14 @@ class BubbleBobbleClient(BizHawkClient):
 
         if 3 in self.ids_received: self.writes.append((0x01D1, b'\x01', "RAM"))
         else: self.writes.append((0x01D1, b'\x00', "RAM"))
-        
+
+        try:
+            if self.reset == True:
+                self.kill_p1 = True
+                self.kill_p2 = True
+                self.reset = False
+        except: pass
+
         if self.kill_p1: self.writes.append((0x002E, b'\x00', "RAM"))
         if self.kill_p2: self.writes.append((0x0042, b'\x00', "RAM"))
 

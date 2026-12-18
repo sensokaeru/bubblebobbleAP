@@ -42,7 +42,42 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         for items in self.items_received:
             self.ids_received.append(int(items[0]))
 
-    def passworddisplay():
+    from kivy.uix.gridlayout import GridLayout
+    from kivy.uix.button import Button
+
+    def toolinit():
+        '''
+        Figure out how to change the layout from box to grid
+        then create the buttons for the regular levels
+        check if super levels are separate and create another tab and more buttons if needed
+        disable any buttons for levels that are not available yet
+        Maybe change colors for any buttons that are already beaten?
+        '''
+        pass
+
+    def toolupdate():
+        '''
+        Check what levels should be enabled from new items and enable them
+        Change colors for any buttons for levels newly beaten
+        Probably need locations_checked or checked_locations don't know which to figure this shit out
+        '''
+        pass
+
+    def passworddisplay(ids: list, level: int, superlevel: bool, separate: bool, multiplication: bool):
+    
+        #ids is a list of item ids collected
+        #level is the in-game level number relevant to the check
+        #superlevel is true if the level is a super level and false for a regular level
+        #separate is the player's settings about whether supers are relevant
+        #multiplication is the player's setting on multiplication mode
+        
+        '''
+        Command that will be called when clicking on a button
+        Pop up a MDDialog that shows the password?
+        Or find a better option than that
+        Takes the EXACT SAME input as levelcheck() except purpose code
+        Will call levelcheck() with purpose code 1 once I figure out wtf I'm doing
+        '''
         pass
 
     def on_package(self, cmd: str, args: dict) -> None:
@@ -56,21 +91,10 @@ class BubbleBobblePasswordToolCtx(CommonContext):
                 self.lock_supers = bool(slotdata['lock_super_bubble_bobble_levels'])
                 self.multiplicationmode = bool(slotdata['multiplicationmode'])
                 self.separate = self.lock_supers | self.separate_supers
+                self.toolinit()
         except:
             logger.info('Invalid slot data.  Possible causes would be this is not a Bubble Bobble slot or version mismatch.')
-'''
-        from kivy.uix.gridlayout import GridLayout
-        from kivy.uix.button import Button
-        self.ui.levelsgui = GridLayout(cols=6)
-
-        for level in range(len(self.database)):
-            actuallevel = level + 1
-            enablebutton = self.levelcheck(self.ids_received, actuallevel, 0, False, self.separate, self.multiplicationmode)
-            disablebutton = not enablebutton
-            self.ui.levelsgui.add_widget(Button(text=self.database[level].lev, on_press = self.passworddisplay(self.ids_received, actuallevel, 0, False, self.separate, self.multiplicationmode), disabled=disablebutton))
-
-        if self.separate_supers:
-            self.ui.add_client_tab("Super Levels",) #############need to actually add the super levels gui here'''
+        if cmd != "Connected": self.toolupdate()
 
 # Called from launch(), starts the server_loop (responsible for communicating with the AP server)
 # also starts the gui
