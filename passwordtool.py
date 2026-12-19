@@ -9,6 +9,14 @@ class BubbleBobblePasswordToolCtx(CommonContext):
     want_slot_data = True
     from .client import levelcheck
     from .levels import database
+    
+    from kivy.uix.button import Button
+
+    async def server_auth(self, password_requested: bool = False):
+        if password_requested and not self.password:
+            _ = await super().server_auth(password_requested)
+        await self.get_username()
+        await self.send_connect()
 
     def make_gui(self):
         ui = super().make_gui()
@@ -24,7 +32,6 @@ class BubbleBobblePasswordToolCtx(CommonContext):
                 # Mess with this stuff to change the contents of the Password Tool tab
                 from kivy.uix.gridlayout import GridLayout
                 from kivymd.uix.label import MDLabel
-                from kivy.uix.button import Button
 
                 # Create a vertical layout, children of this widget are stacked on top of each other
                 levelsgui = GridLayout(cols=6)
@@ -38,13 +45,13 @@ class BubbleBobblePasswordToolCtx(CommonContext):
                 #dictionaries will be { location name : [ index i.e. level - 1, level number, disabled bool ] }
                 levelsdict = {}
                 supersdict = {}
-                for lvl in range(len(self.levels.database)):
+                for lvl in range(len(self.database)):
                     levelnumber = lvl + 1
 
-                    levelname = self.levels.database[lvl].lev
+                    levelname = self.database[lvl].lev
                     levelsdict[levelname] = [ lvl, levelnumber, True ]
 
-                    supername = self.levels.database[lvl].sup
+                    supername = self.database[lvl].sup
                     supersdict[supername] = [ lvl, levelnumber, True ]
 
                 # This adds the tab to the bar, can change the name here
@@ -107,7 +114,7 @@ class BubbleBobblePasswordToolCtx(CommonContext):
 
     def on_package(self, cmd: str, args: dict) -> None:
 
-        self.compile_ids(self)
+        self.compile_ids()
 
         try:
             if cmd == "Connected":
@@ -116,10 +123,10 @@ class BubbleBobblePasswordToolCtx(CommonContext):
                 self.lock_supers = bool(slotdata['lock_super_bubble_bobble_levels'])
                 self.multiplicationmode = bool(slotdata['multiplicationmode'])
                 self.separate = self.lock_supers | self.separate_supers
-                self.toolinit(self)
+                self.toolinit()
         except:
             logger.info('Invalid slot data.  Possible causes would be this is not a Bubble Bobble slot or version mismatch.')
-        if cmd != "Connected": self.toolupdate()
+        #if cmd != "Connected": self.toolupdate()
 
 # Called from launch(), starts the server_loop (responsible for communicating with the AP server)
 # also starts the gui
@@ -128,6 +135,7 @@ async def main():
     ctx.server_task = asyncio.create_task(server_loop(ctx), name="server loop")
     ctx.run_gui()
 
+    await ctx.ui_task()
     await ctx.exit_event.wait()
     await ctx.shutdown()
 
