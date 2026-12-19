@@ -15,8 +15,6 @@ from .rom import PlayerNameAddress, APidentifierAddress
 
 password_selector_addresses = [ 0x0502, 0x0503, 0x0504, 0x0505, 0x0506 ]
 
-#hope I see this when I need it: self.ctx.locations_checked or self.ctx.checked_locations
-
 if TYPE_CHECKING:
     from worlds._bizhawk.context import BizHawkClientContext, BizHawkClientCommandProcessor
 
@@ -144,13 +142,13 @@ class BubbleBobbleClient(BizHawkClient):
                 ctx.watcher_timeout = 0.1
                 logger.info('-')
                 logger.info('Use \'/find_level Level ##\' or \'/find_level Super ##\' to identify a valid password for a level.')
-                logger.info('Use \'/reset\' to set lives to 0 and game over.  Useful for if you have a lot of lives and end up in a level you have already beaten.')
+                logger.info('Use \'/gameover\' to set lives to 0 and game over.  Useful for if you have a lot of lives and end up in a level you have already beaten.')
                 logger.info('Use \'/toggle_deathlink\' to turn death link on and off.')
                 logger.info('-')
                 ctx.command_processor.commands["find_password"] = cmd_find_password
                 ctx.command_processor.commands["find_level"] = cmd_find_password
                 ctx.command_processor.commands["toggle_deathlink"] = cmd_toggle_deathlink
-                ctx.command_processor.commands["reset"] = cmd_reset
+                ctx.command_processor.commands["gameover"] = cmd_reset
                 await ctx.update_death_link(True)
                 return True
             elif rom_system == "NES" and rom_identifier[:8] == "BUBBOBAP":

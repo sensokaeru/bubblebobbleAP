@@ -22,16 +22,34 @@ class BubbleBobblePasswordToolCtx(CommonContext):
                 container = super().build()
 
                 # Mess with this stuff to change the contents of the Password Tool tab
-                from kivymd.uix.boxlayout import MDBoxLayout
+                from kivy.uix.gridlayout import GridLayout
                 from kivymd.uix.label import MDLabel
+                from kivy.uix.button import Button
 
                 # Create a vertical layout, children of this widget are stacked on top of each other
-                levelsgui = MDBoxLayout()
-                levelsgui.orientation = "vertical"
-                levelsgui.add_widget(MDLabel(text="Connect to a Bubble Bobble slot to start using the Password Tool"))
+                levelsgui = GridLayout(cols=6)
+                levellabel = MDLabel(text="Connect to a Bubble Bobble slot to start using the Password Tool.")
+                levelsgui.add_widget(levellabel)
+
+                supersgui = GridLayout(cols=6)
+                superlabel = MDLabel(text="Connect to a Bubble Bobble slot with separate Super Bubble Bobble levels to use this tab.")
+                supersgui.add_widget(superlabel)
+
+                #dictionaries will be { location name : [ index i.e. level - 1, level number, disabled bool ] }
+                levelsdict = {}
+                supersdict = {}
+                for lvl in range(len(self.levels.database)):
+                    levelnumber = lvl + 1
+
+                    levelname = self.levels.database[lvl].lev
+                    levelsdict[levelname] = [ lvl, levelnumber, True ]
+
+                    supername = self.levels.database[lvl].sup
+                    supersdict[supername] = [ lvl, levelnumber, True ]
 
                 # This adds the tab to the bar, can change the name here
                 self_inner.add_client_tab("Levels", levelsgui)
+                self_inner.add_client_tab("Super Levels", supersgui)
 
                 return container
 
@@ -41,21 +59,28 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         self.ids_received = []
         for items in self.items_received:
             self.ids_received.append(int(items[0]))
+        if 9 in self.ids_received:
+            self.lock_supers = False
 
-    from kivy.uix.gridlayout import GridLayout
-    from kivy.uix.button import Button
+    #self.locations_checked will be locations marked complete
 
-    def toolinit():
+    def toolinit(self):
         '''
-        Figure out how to change the layout from box to grid
         then create the buttons for the regular levels
         check if super levels are separate and create another tab and more buttons if needed
         disable any buttons for levels that are not available yet
         Maybe change colors for any buttons that are already beaten?
         '''
-        pass
+        self.ui.levelsgui.clear_widgets()
+        if self.multiplicationmode:
+            for name, list in self.ui.levelsdict:
+                self.ui.levelsgui.add_widget(self.ui.Button(text=name, on_press=self.passworddisplay(self.ids_received, list[1], False, False, True)), index=list[0])
+            if self.separate_supers:
+                self.ui.supersgui.clear_widgets()
+                for name, list in self.ui.supersdict:
+                    self.ui.supersgui.add_widget(self.ui.Button(text=name, on_press=self.passworddisplay(self.ids_received, list[1], False, False, True)), index=list[0])
 
-    def toolupdate():
+    def toolupdate(self):
         '''
         Check what levels should be enabled from new items and enable them
         Change colors for any buttons for levels newly beaten
@@ -78,7 +103,7 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         Takes the EXACT SAME input as levelcheck() except purpose code
         Will call levelcheck() with purpose code 1 once I figure out wtf I'm doing
         '''
-        pass
+        logger.info("test test test")
 
     def on_package(self, cmd: str, args: dict) -> None:
 
@@ -91,7 +116,7 @@ class BubbleBobblePasswordToolCtx(CommonContext):
                 self.lock_supers = bool(slotdata['lock_super_bubble_bobble_levels'])
                 self.multiplicationmode = bool(slotdata['multiplicationmode'])
                 self.separate = self.lock_supers | self.separate_supers
-                self.toolinit()
+                self.toolinit(self)
         except:
             logger.info('Invalid slot data.  Possible causes would be this is not a Bubble Bobble slot or version mismatch.')
         if cmd != "Connected": self.toolupdate()
