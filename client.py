@@ -354,8 +354,8 @@ class BubbleBobbleClient(BizHawkClient):
                         if 5 in self.ids_received: self.powerups_unlocked += 64
                     self.powers_p1_should_be &= self.powerups_unlocked
                     self.powers_p2_should_be &= self.powerups_unlocked
-                    if self.current_powerups_p1 != self.powers_p1_should_be: self.writes.append((0x0030, self.current_powerups_p1.to_bytes(1), "RAM"))
-                    if self.current_powerups_p2 != self.powers_p2_should_be: self.writes.append((0x0044, self.current_powerups_p2.to_bytes(1), "RAM"))
+                    if self.current_powerups_p1 != self.powers_p1_should_be: self.writes.append((0x0030, self.powers_p1_should_be.to_bytes(1), "RAM"))
+                    if self.current_powerups_p2 != self.powers_p2_should_be: self.writes.append((0x0044, self.powers_p2_should_be.to_bytes(1), "RAM"))
 
             #this part kills you if you're in a level that you're not supposed to be in
             elif self.transition != 2 and not check:
