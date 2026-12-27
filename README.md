@@ -50,6 +50,7 @@
 - Bubble Bounce is locked until you find the item to unlock it, but even when it is locked, you can still bounce if you press the jump button with good timing.  You won't bounce if you're holding down the jump button to do so.  I have no idea what is causing this issue.
 - There was recently an issue with powerups not being unlocked properly and with elemental bubbles popping up in the wrong level.  I think this is fixed.
 - I have no idea what will happen if you disconnect the Password Tool and reconnect.
+- I found a few levels that were in the wrong section in the levels database (as in, a password that was supposed to go to Super 12 actually went to Level 12).  I expect there will be more similar errors I can fix when they're found.
 
 ## Special thanks
 
