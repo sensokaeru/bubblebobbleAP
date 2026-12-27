@@ -42,9 +42,11 @@
 - In default mode, buttons are disabled until you have a valid password for that level.
 - In multiplication mode, all buttons are enabled by default.  You'll have to do math to figure out what levels you can go to.
 - In either mode, buttons turn green when a level is beaten or if that location is otherwise collected/released.
+- This is NOT a tracker.  It will NOT show you what is in logic.  It will only show you what levels you can get to by entering a password and which ones have been completed.
 
 ## Known issues
 
+- Occasionally when beating Level 99, it will take you to Level A0 instead of having you fight the boss.  I don't know what is causing this, but I think if you close the Bizhawk client, enter password HICAB, then hit continue, it should let you just go to the boss fight.  Then reopen and reconnect the Bizhawk client.  This should let you have your boss fight, as long as you should be there in the first place.  This will be a workaround until I come up with something better.
 - Bubble Bounce is locked until you find the item to unlock it, but even when it is locked, you can still bounce if you press the jump button with good timing.  You won't bounce if you're holding down the jump button to do so.  I have no idea what is causing this issue.
 - There was recently an issue with powerups not being unlocked properly and with elemental bubbles popping up in the wrong level.  I think this is fixed.
 - I have no idea what will happen if you disconnect the Password Tool and reconnect.
