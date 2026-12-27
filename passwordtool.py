@@ -161,10 +161,10 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         if level < 10: levelprefix = "0"
         elif level > 109:
             levelprefix = "B"
-            level -= 109
+            level -= 110
         elif level > 99:
             levelprefix = "A"
-            level -= 99
+            level -= 100
         else: levelprefix = ""
 
         if superlevel:
