@@ -46,10 +46,10 @@ class BubbleBobblePasswordToolCtx(CommonContext):
 
                 self_inner.levelsbox = MDBoxLayout(orientation="vertical")
                 self_inner.supersbox = MDBoxLayout(orientation="vertical")
-                self_inner.levelsgrid = GridLayout(cols=10)
-                self_inner.supersgrid = GridLayout(cols=10)
-                self_inner.levelslabel = MDLabel(text="Connect a Bubble Bobble seed to initialize the password tool.", font_size=30, halign="center")
-                self_inner.superslabel = MDLabel(text="Connect a Bubble Bobble seed with separate Super levels to use this tab.", font_size=30, halign="center")
+                self_inner.levelsgrid = GridLayout(cols=10, size_hint=(1, 0.9))
+                self_inner.supersgrid = GridLayout(cols=10, size_hint=(1, 0.9))
+                self_inner.levelslabel = MDLabel(text="Connect a Bubble Bobble seed to initialize the password tool.", font_size=30, halign="center", size_hint=(1, 0.1))
+                self_inner.superslabel = MDLabel(text="Connect a Bubble Bobble seed with separate Super levels to use this tab.", font_size=30, halign="center", size_hint=(1, 0.1))
 
                 #Adds the buttons to the grid, but disables them
                 for level in self.database:
@@ -79,7 +79,7 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         if 9 in self.ids_received:
             self.lock_supers = False
 
-    #self.locations_checked will be locations marked complete
+    #self.checked_locations will be locations marked complete
 
     def toolinit(self):
         '''
@@ -89,28 +89,27 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         self.toolactive = True
         self.responses = {}
 
+        self.ui.levelslabel.text = "Click a button to get a password"
         #Enable all buttons if the player is in multiplication mode.
         if self.multiplicationmode:
+            if self.separate_supers: self.ui.superslabel.text = "Click a button to get a password"
             for level in range(len(self.database)):
                 actuallevel = level + 1
                 self.database[level].levelbutton.disabled = False
                 self.responses[self.database[level].lev] = self.passworddisplay(self.ids_received, actuallevel, False, True, True)
-                self.database[level].levelbutton.bind(on_press=self.responses[self.database[level].lev])
+                #self.database[level].levelbutton.bind(on_press=self.responses[self.database[level].lev])
                 if self.separate_supers:
                     self.database[level].superbutton.disabled = False
                     self.responses[self.database[level].sup] = self.passworddisplay(self.ids_received, actuallevel, True, True, True)
-                    self.database[level].superbutton.bind(on_press=self.responses[self.database[level].sup])
-
+                    #self.database[level].superbutton.bind(on_press=self.responses[self.database[level].sup])
         self.toolupdate()
-
 
     def toolupdate(self):
         '''
-        This is triggered anytime a packet is received as long as the tool has been initialized in the first place.
+        This is triggered anytime a packet is received as long as the tool has been initialized.
 
         Check what levels should be enabled from new items and enable them
         Change colors for any buttons for levels newly beaten
-        Probably need locations_checked or checked_locations don't know which to figure this shit out
         '''
         if not self.multiplicationmode:
             #put code here for enabling buttons in password lock mode
@@ -118,11 +117,11 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         #this part changes the color of a button if its level is beaten
         for level in range(len(self.database)):
             levelid = self.LOCATION_NAME_TO_ID[self.database[level].lev]
-            if levelid in self.locations_checked:
+            if levelid in self.checked_locations:
                 self.database[level].levelbutton.background_color=[0,1,0,1]
             if self.separate_supers:
                 levelid += 1000
-                if levelid in self.locations_checked:
+                if levelid in self.checked_locations:
                     self.database[level].superbutton.background_color=[0,1,0,1]
 
     def passworddisplay(self, ids: list, level: int, superlevel: bool, separate: bool, multiplication: bool):
@@ -142,24 +141,25 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         update the existing label to display the password as Level ## : @@@@@ or Super ## : @@@@@
         Or find a better option than that
         '''
-        logger.info(f'test message level {level} super {superlevel}')
+        #logger.info(f'test message level {level} super {superlevel}')
+        pass
 
     def on_package(self, cmd: str, args: dict) -> None:
 
         self.compile_ids()
-
-        #try:
         #logger.info(cmd)
         #logger.info(args)
-        if cmd == "Connected":
-            slotdata = args['slot_data']
-            self.separate_supers = bool(slotdata['separate_super_bubble_bobble_levels'])
-            self.lock_supers = bool(slotdata['lock_super_bubble_bobble_levels'])
-            self.multiplicationmode = bool(slotdata['multiplicationmode'])
-            self.separate = self.lock_supers | self.separate_supers
-            self.toolinit()
-        #except:
-            #logger.info('Invalid slot data.  Possible causes would be this is not a Bubble Bobble slot or version mismatch.')
+
+        try:
+            if cmd == "Connected":
+                slotdata = args['slot_data']
+                self.separate_supers = bool(slotdata['separate_super_bubble_bobble_levels'])
+                self.lock_supers = bool(slotdata['lock_super_bubble_bobble_levels'])
+                self.multiplicationmode = bool(slotdata['multiplicationmode'])
+                self.separate = self.lock_supers | self.separate_supers
+                self.toolinit()
+        except:
+            logger.info('Invalid slot data.  Possible causes would be this is not a Bubble Bobble slot or version mismatch.')
         if cmd != "Connected" and self.toolactive: self.toolupdate()
 
 # Called from launch(), starts the server_loop (responsible for communicating with the AP server)
