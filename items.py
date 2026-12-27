@@ -23,6 +23,9 @@ misc_items = {
     "Unlock Shoes": [ 61, ItemClassification.useful ],
     "Unlock Blue Candy": [ 62, ItemClassification.useful ],
     "Unlock Green Candy": [ 63, ItemClassification.useful ],
+}
+
+liquor = {
     "Jack": [ 64, ItemClassification.useful ],
     "Fireball": [ 65, ItemClassification.useful ],
     "Jager": [ 66, ItemClassification.useful ],
@@ -31,6 +34,7 @@ misc_items = {
     "Makers Mark": [ 69, ItemClassification.useful ],
     "Grey Goose": [ 70, ItemClassification.useful ],
     "Cab Sav": [ 71, ItemClassification.useful ],
+    #can go up to ID 80 without any confusion if I want to add more of these
 }
 
 letters = {
@@ -124,6 +128,9 @@ DEFAULT_ITEM_CLASSIFICATIONS = {}
 for item in misc_items:
     ITEM_NAME_TO_ID[item] = misc_items[item][0]
     DEFAULT_ITEM_CLASSIFICATIONS[item] = misc_items[item][1]
+for item in liquor:
+    ITEM_NAME_TO_ID[item] = liquor[item][0]
+    DEFAULT_ITEM_CLASSIFICATIONS[item] = liquor[item][1]
 for item in letters:
     ITEM_NAME_TO_ID[item] = letters[item][0]
     DEFAULT_ITEM_CLASSIFICATIONS[item] = letters[item][1]
@@ -176,6 +183,7 @@ def create_all_items(world: BubbleBobbleWorld) -> None:
 
     def generatestartinglevels():
 
+        #default mode starting items
         if not world.options.multiplicationmode:
             first_starting_level = world.random.randrange(len(levels.database))
 
@@ -202,10 +210,10 @@ def create_all_items(world: BubbleBobbleWorld) -> None:
             for x in third_starting_password:
                 if x not in starting_items: starting_items.append(x)
 
-            #if len(starting_items) > 11 and not world.options.lock_super_bubble_bobble_levels: return generatestartinglevels()
-            #elif (len(starting_items) < 11 or len(starting_items) > 13) and world.options.lock_super_bubble_bobble_levels: return generatestartinglevels()
-            if (len(starting_items) < 12 or len(starting_items) > 13) and world.options.lock_super_bubble_bobble_levels: return generatestartinglevels()
+            if (len(starting_items) < 12 or len(starting_items) > 13): return generatestartinglevels()
             else: return starting_items
+
+        #multiplication mode starting items
         else: 
             allowed_starts = [ "Multiples of 5", "Multiples of 13", "Multiples of 17", "Multiples of 19", "Multiples of 23", "Multiples of 29", "Multiples of 31", "Multiples of 37", "Multiples of 41", "Multiples of 47", "Multiples of 53", "Multiples of 59", "Multiples of 61", "Multiples of 67", "Multiples of 101", "Multiples of 103", "Multiples of 107", "Multiples of 109" ]
             starting_items = [ "Multiples of 1" ]
@@ -225,9 +233,11 @@ def create_all_items(world: BubbleBobbleWorld) -> None:
     if world.options.lock_two_player_mode:
         itempool.append(world.create_item("Two Player Mode"))
     if world.options.bossnerfs > 0:
-        nerfs = ( "Jack", "Fireball", "Jager", "Crown Royal", "Jose Cuervo", "Makers Mark", "Grey Goose", "Cab Sav" )
+        liquors = []
+        for item in liquor:
+            liquors.append(item)
         for item in range(world.options.bossnerfs):
-            itempool.append(world.create_item(nerfs[world.random.randrange(len(nerfs))]))
+            itempool.append(world.create_item(liquors[world.random.randrange(len(liquors))]))
 
     number_of_items = len(itempool)
     number_of_unfilled_locations = len(world.multiworld.get_unfilled_locations(world.player))

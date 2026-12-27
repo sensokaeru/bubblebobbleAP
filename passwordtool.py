@@ -1,5 +1,7 @@
 from CommonClient import CommonContext, server_loop
 import asyncio
+from functools import partial
+from .client import levelcheck
 
 import logging
 from Utils import init_logging
@@ -10,7 +12,7 @@ class BubbleBobblePasswordToolCtx(CommonContext):
     game = "Bubble Bobble"
     items_handling = 0b111
     want_slot_data = True
-    from .client import levelcheck
+
     from .locations import LOCATION_NAME_TO_ID
 
     #Imports the levels database, then adds the button data to it
@@ -83,37 +85,51 @@ class BubbleBobblePasswordToolCtx(CommonContext):
 
     def toolinit(self):
         '''
-        This is triggered when the connect packet is received.
-        It initializes the system with proper commands for the buttons and enabled them as appropriate.
+        This is triggered when the connect packet is received if valid slot data is received.
+        It initializes the system with proper commands for the buttons and enables them as appropriate.
         '''
+
         self.toolactive = True
         self.responses = {}
 
         self.ui.levelslabel.text = "Click a button to get a password"
+        if self.separate_supers: self.ui.superslabel.text = "Click a button to get a password"
+
         #Enable all buttons if the player is in multiplication mode.
         if self.multiplicationmode:
-            if self.separate_supers: self.ui.superslabel.text = "Click a button to get a password"
             for level in range(len(self.database)):
                 actuallevel = level + 1
                 self.database[level].levelbutton.disabled = False
-                self.responses[self.database[level].lev] = self.passworddisplay(self.ids_received, actuallevel, False, True, True)
-                #self.database[level].levelbutton.bind(on_press=self.responses[self.database[level].lev])
+                self.responses[self.database[level].lev] = partial(self.passworddisplay, self.ids_received, actuallevel, False, True, True)
+                self.database[level].levelbutton.bind(on_press=self.responses[self.database[level].lev])
                 if self.separate_supers:
                     self.database[level].superbutton.disabled = False
-                    self.responses[self.database[level].sup] = self.passworddisplay(self.ids_received, actuallevel, True, True, True)
-                    #self.database[level].superbutton.bind(on_press=self.responses[self.database[level].sup])
+                    self.responses[self.database[level].sup] = partial(self.passworddisplay, self.ids_received, actuallevel, True, True, True)
+                    self.database[level].superbutton.bind(on_press=self.responses[self.database[level].sup])
+
         self.toolupdate()
 
     def toolupdate(self):
         '''
         This is triggered anytime a packet is received as long as the tool has been initialized.
-
-        Check what levels should be enabled from new items and enable them
-        Change colors for any buttons for levels newly beaten
+        It checka what levels should be enabled from new items, enables them, and changes colors for any buttons for levels newly beaten or collected.
         '''
+
+        #enable buttons in default/password lock mode
         if not self.multiplicationmode:
-            #put code here for enabling buttons in password lock mode
-            pass
+            for level in range(len(self.database)):
+                actuallevel = level + 1
+                if self.database[level].levelbutton.disabled:
+                    if levelcheck(self.ids_received, actuallevel, 0, False, self.separate, False):
+                        self.database[level].levelbutton.disabled = False
+                        self.responses[self.database[level].lev] = partial(self.passworddisplay, self.ids_received, actuallevel, False, self.separate, False)
+                        self.database[level].levelbutton.bind(on_press=self.responses[self.database[level].lev])
+                if self.separate_supers and not self.lock_supers and self.database[level].superbutton.disabled:
+                    if levelcheck(self.ids_received, actuallevel, 0, True, self.separate, False):
+                        self.database[level].superbutton.disabled = False
+                        self.responses[self.database[level].sup] = partial(self.passworddisplay, self.ids_received, actuallevel, True, self.separate, False)
+                        self.database[level].superbutton.bind(on_press=self.responses[self.database[level].sup])
+        
         #this part changes the color of a button if its level is beaten
         for level in range(len(self.database)):
             levelid = self.LOCATION_NAME_TO_ID[self.database[level].lev]
@@ -124,10 +140,10 @@ class BubbleBobblePasswordToolCtx(CommonContext):
                 if levelid in self.checked_locations:
                     self.database[level].superbutton.background_color=[0,1,0,1]
 
-    def passworddisplay(self, ids: list, level: int, superlevel: bool, separate: bool, multiplication: bool):
+    def passworddisplay(self, ids: list, level: int, superlevel: bool, separate: bool, multiplication: bool, _button):
         '''
         This is the command that actually displays the password when a button is clicked.
-        Get the valid password using the levelcheck() (as self.levelcheck()) function from the client code.
+        Get the valid password using the levelcheck() function from the client code.
         Takes the EXACT SAME input as levelcheck() except purpose code.
 
         ids is a list of item ids collected
@@ -136,19 +152,29 @@ class BubbleBobblePasswordToolCtx(CommonContext):
         separate is the player's settings about whether supers are relevant
         multiplication is the player's setting on multiplication mode
         '''
-        
-        ''' - REMOVE THIS ENTIRE COMMENT WHEN THIS IS CODED
-        update the existing label to display the password as Level ## : @@@@@ or Super ## : @@@@@
-        Or find a better option than that
-        '''
-        #logger.info(f'test message level {level} super {superlevel}')
-        pass
+
+        passworditems = levelcheck(ids, level, 1, superlevel, separate, multiplication)
+        password = []
+        for x in passworditems:
+            password.append(x.strip("- "))
+
+        if level < 10: levelprefix = "0"
+        elif level > 109:
+            levelprefix = "B"
+            level -= 109
+        elif level > 99:
+            levelprefix = "A"
+            level -= 99
+        else: levelprefix = ""
+
+        if superlevel:
+            self.ui.superslabel.text = f"Super {levelprefix}{level} : {" ".join(password)}"
+        else:
+            self.ui.levelslabel.text = f"Level {levelprefix}{level} : {" ".join(password)}"
 
     def on_package(self, cmd: str, args: dict) -> None:
 
         self.compile_ids()
-        #logger.info(cmd)
-        #logger.info(args)
 
         try:
             if cmd == "Connected":
